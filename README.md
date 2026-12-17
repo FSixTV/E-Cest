@@ -116,19 +116,19 @@ The app runs immediately in **Offline Mock Mode** with 10 products bound to stor
 
 ---
 
-## 6. Test Accounts (All 7 Roles & Sub-Roles)
+## 6. รหัสเข้าระบบสำหรับทดลองใช้งาน (Test Accounts ครบทุก Role)
 
-> **Note:** Credentials are intentionally omitted from the Android Login UI and documented here for testing only.
+> **หมายเหตุ:** เพื่อความปลอดภัย บนหน้า Login ของแอปจะแสดงเฉพาะรูปแบบการกรอกข้อมูลเท่านั้น ผู้ทดสอบสามารถนำ **Username** และ **Password** ด้านล่างไปกรอกเข้าใช้งานได้ทันที
 
-| Role | Sub-Role | Username | Password | Key Capabilities |
+| บทบาท (Role) | ตำแหน่งย่อย (Sub-Role) | Username (บัญชี) | Password (รหัสผ่าน) | สิทธิ์และฟีเจอร์ที่ทดสอบได้ |
 | :--- | :--- | :--- | :--- | :--- |
-| **Guest** | `-` | *(No login)* | `-` | Browse marketplace, search, filter categories, read reviews (blocked from cart/checkout/coupons/writing reviews) |
-| **Admin** | `NONE` | `user-admin` | `password-realadmin` | Manage/suspend users, approve/suspend stores, manage all products & coupons, view Audit Log |
-| **Customer** | `NONE` | `user-user` | `password-fakeadmin` | Shop, manage cart, claim & stack 2-tier coupons, pay securely, track 8-step timeline, review `DELIVERED` items, request refunds |
-| **Store** | `STORE_MANAGER` | `user-ecs1` | `password-store` | Add/edit/delete products, edit price & stock, create `STORE` coupons, add `STORE_STAFF` members, pack orders, view sales |
-| **Store** | `STORE_STAFF` | `user-staff1` | `password-staff1` | View store orders, mark `PACKING`, update basic stock (cannot delete products, create coupons, or add members) |
-| **Logistic** | `HUB_STAFF` | `user-hub1` | `password-hub1` | Receive parcels and update `PICKED_UP`, `AT_HUB`, `IN_TRANSIT` |
-| **Logistic** | `COURIER` | `user-courier1` | `password-courier1` | Update `OUT_FOR_DELIVERY`, `DELIVERED`, `FAILED_DELIVERY` with location, notes, and timestamp |
-| **Finance** | `NONE` | `user-finance` | `password-finance` | Inspect payment ledger, approve/reject refund requests, view store payout settlement |
-| **PR** | `NONE` | `user-pr` | `password-pr` | Create/toggle `PLATFORM` coupons and launch promotional campaigns |
-| **Influencer** | `NONE` | `user-influencer` | `password-influencer` | Generate affiliate codes and publish `Verified Influencer` product promo reviews |
+| **Guest** | `-` | *(ไม่ต้องล็อกอิน)* | `-` | ดูสินค้า ค้นหา กรองหมวดหมู่ ดูรีวิว (กดซื้อ/ตะกร้า/คูปอง/รีวิว จะพาไปหน้า Sign In) |
+| **Customer (ลูกค้า)** | `NONE` | `user-user` | `password-fakeadmin` | ซื้อสินค้า, จัดการตะกร้า, เก็บและใช้คูปอง 2 ชั้น, ชำระเงิน, ติดตามพัสดุ 8 สถานะ, รีวิวสินค้าที่ `DELIVERED`, ขอคืนเงิน |
+| **Admin (ผู้ดูแลระบบ)** | `NONE` | `user-admin` | `password-realadmin` | จัดการ/ระงับผู้ใช้, อนุมัติ/ระงับร้านค้า, จัดการสินค้าและคูปองทั้งหมด, ดู Audit Log |
+| **Store (ผู้จัดการร้าน)** | `STORE_MANAGER` | `user-ecs1` | `password-store` | เพิ่ม/แก้ไข/ลบสินค้า, ปรับราคาและสต็อก, สร้างคูปองร้าน (`STORE`), เพิ่มพนักงานร้าน, แพ็กพัสดุ, ดูยอดขาย |
+| **Store (พนักงานร้าน)** | `STORE_STAFF` | `user-staff1` | `password-staff1` | ดูออเดอร์ของร้าน, กดแพ็กพัสดุ (`PACKING`), อัปเดตสต็อกเบื้องต้น *(ห้ามลบสินค้า/ห้ามสร้างคูปอง)* |
+| **Logistic (ศูนย์กระจายสินค้า)** | `HUB_STAFF` | `user-hub1` | `password-hub1` | รับพัสดุและอัปเดตสถานะ `PICKED_UP`, `AT_HUB`, `IN_TRANSIT` |
+| **Logistic (พนักงานส่งของ)** | `COURIER` | `user-courier1` | `password-courier1` | อัปเดตสถานะ `OUT_FOR_DELIVERY`, `DELIVERED`, `FAILED_DELIVERY` พร้อมระบุสถานที่และหมายเหตุ |
+| **Finance (การเงิน)** | `NONE` | `user-finance` | `password-finance` | ตรวจสอบรายการชำระเงิน, อนุมัติ/ปฏิเสธคำขอคืนเงิน (Refund), ดูสรุปยอดโอนให้ร้านค้า |
+| **PR (การตลาด/โปรโมชัน)** | `NONE` | `user-pr` | `password-pr` | สร้าง/แก้ไข/เปิด-ปิดคูปองระดับแพลตฟอร์ม (`PLATFORM`) และแคมเปญโปรโมชัน |
+| **Influencer (ครีเอเตอร์)** | `NONE` | `user-influencer` | `password-influencer` | สร้าง Affiliate Code และโพสต์รีวิวโปรโมตแท็กสินค้า (ขึ้นป้าย `Verified Influencer`) |
