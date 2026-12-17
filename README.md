@@ -2,6 +2,12 @@
 
 **E-Cest** is a Kotlin + Jetpack Compose (Material 3) native Android marketplace application featuring Clean Architecture, strict Multi-Role RBAC (7 Roles + Sub-roles), Guest Mode gating, 2-tier coupon stacking, an 8-stage parcel tracking timeline, idempotent tokenized payments, and offline Mock Mode with optional Supabase REST sync.
 
+> **รหัสเข้าสู่ระบบด่วน (Quick Test Login):**
+> - **Customer (ลูกค้า):** `user-user` / `password-fakeadmin`
+> - **Store Manager (ร้าน `user-ecs1`):** `user-ecs1` / `password-store`
+> - **Admin (ผู้ดูแลระบบ):** `user-admin` / `password-realadmin`
+> - **Role อื่นๆ ครบทุกตำแหน่ง** (`STORE_STAFF`, `HUB_STAFF`, `COURIER`, `FINANCE`, `PR`, `INFLUENCER`): ดูตารางทั้งหมดใน [หัวข้อที่ 6: รหัสเข้าระบบสำหรับทดลองใช้งาน](#6-รหัสเข้าระบบสำหรับทดลองใช้งาน-test-accounts-ครบทุก-role)
+
 ---
 
 ## 1. Tech Stack & Build Configuration
@@ -29,9 +35,9 @@ com.ecest.app/
 ├── viewmodel/
 │   └── ECestViewModel.kt                # Reactive UI state, Guest Mode redirect, checkout idempotency key lifecycle
 └── ui/
-│   └── theme/                           # Color.kt, Type.kt, Theme.kt (Light / Dark / System)
-│   ├── i18n/                            # AppStrings.kt (Thai default / English live switcher)
-│   ├── components/CommonComponents.kt   # ProductImage (Coil), ProductGridCard, ShippingTimelineView, LanguageSwitcherPill
+    ├── theme/                           # Color.kt, Type.kt, Theme.kt (Light / Dark / System)
+    ├── i18n/                            # AppStrings.kt (Thai default / English live switcher)
+    ├── components/CommonComponents.kt   # ProductImage (Coil), ProductGridCard, ShippingTimelineView, LanguageSwitcherPill
     └── screens/
         ├── ECestApp.kt                  # Root Scaffold + Bottom Navigation Bar
         ├── HomeScreen.kt                # Marketplace search, campaign banner, categories, 2-col product grid
