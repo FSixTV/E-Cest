@@ -67,77 +67,52 @@ The app runs immediately in **Offline Mock Mode** with 10 products bound to stor
 
 ---
 
-## 5. คู่มือวิธีรันและติดตั้ง (ทั้งบน PC และ Android)
+## 5. คู่มือวิธีติดตั้งและใช้งานแอป (สำหรับผู้ใช้งาน / ผู้ทดสอบ)
 
-### A. วิธีรันบนมือถือ Android (เครื่องจริง)
+> **ไม่ต้องตั้งค่า Server หรือ Database เพิ่มเติม:** เมื่อเปิดแอป **E-Cest** ขึ้นมา แอปจะทำงานในโหมดข้อมูลจำลอง (Offline Mock Mode) ให้ทดลองใช้งานได้ครบทุกฟังก์ชันทันที
 
-#### วิธีที่ 1: ดาวน์โหลดจาก GitHub Actions (แนะนำ — ไม่ต้องลง Android Studio)
-1. Push โค้ดขึ้น GitHub (`main` หรือ `master`)
-2. เข้าหน้า GitHub Repository -> แท็บ **Actions** -> คลิกงานล่าสุดของ **Build E-Cest Debug APK**
-3. เลื่อนลงไปที่ส่วน **Artifacts** แล้วดาวน์โหลด **`E-Cest-Debug-APK`** (จะได้ไฟล์ `.zip`)
-4. ส่งหรือโหลดไฟล์ `.zip` ลงในมือถือ Android แล้วแตกไฟล์เพื่อนำไฟล์ **`app-debug.apk`** ออกมา
-5. แตะไฟล์ `app-debug.apk` เพื่อติดตั้ง
-   - หากระบบถามสิทธิ์ ให้เปิดอนุญาต **"ติดตั้งแอปที่ไม่รู้จัก (Install unknown apps)"** สำหรับแอปจัดการไฟล์/เบราว์เซอร์ที่ใช้เปิด
-6. กด **ติดตั้ง (Install)** และเปิดแอป **E-Cest** ได้เลย (ทำงานได้ทันทีใน Offline Mock Mode)
-
-#### วิธีที่ 2: ติดตั้งจาก PC เข้ามือถือผ่านสาย USB (ADB)
-1. บนมือถือ Android: ไปที่ **Settings -> About phone** แตะ **Build number** 7 ครั้งเพื่อเปิด Developer options จากนั้นเปิด **USB Debugging**
-2. เสียบสาย USB เข้า PC แล้วรันคำสั่ง:
-   - **Windows (PowerShell / CMD):**
-     ```bat
-     gradlew.bat assembleDebug
-     adb install -r app\build\outputs\apk\debug\app-debug.apk
-     ```
-   - **macOS / Linux:**
-     ```bash
-     chmod +x gradlew
-     ./gradlew assembleDebug
-     adb install -r app/build/outputs/apk/debug/app-debug.apk
-     ```
+### A. วิธีดาวน์โหลดและใช้งานบนมือถือ Android
+1. **ดาวน์โหลดไฟล์ติดตั้ง (.apk):**
+   - เปิดลิงก์ GitHub Repository ของโปรเจกต์นี้ -> เข้าแท็บ **Actions**
+   - เลือกรายการล่าสุดของ **Build E-Cest Debug APK**
+   - เลื่อนลงไปที่หัวข้อ **Artifacts** แล้วกดดาวน์โหลด **`E-Cest-Debug-APK`** (จะได้ไฟล์ `.zip`)
+   - *(หมายเหตุ: ต้องล็อกอินบัญชี GitHub ก่อนจึงจะกดดาวน์โหลดไฟล์จากแท็บ Actions ได้)*
+2. **แตกไฟล์และติดตั้งลงเครื่อง:**
+   - เปิดไฟล์ `.zip` ที่ดาวน์โหลดมา แล้วแตกไฟล์ออกมาจะได้ไฟล์ **`app-debug.apk`**
+   - แตะที่ไฟล์ `app-debug.apk` เพื่อเริ่มติดตั้ง
+   - หากมือถือแจ้งเตือนความปลอดภัย ให้กด **Settings (การตั้งค่า)** แล้วเปิดอนุญาต **"ติดตั้งแอปที่ไม่รู้จัก (Allow from this source)"** จากนั้นย้อนกลับมาแล้วกด **ติดตั้ง (Install)**
+3. **เปิดแอปใช้งาน:**
+   - แตะเปิดไอคอนแอป **E-Cest** บนหน้าจอมือถือได้ทันที (รองรับ Android 8.0 / API 26 ขึ้นไป)
 
 ---
 
-### B. วิธีรันบน PC (Windows / macOS / Linux)
+### B. วิธีดาวน์โหลดและใช้งานบนคอมพิวเตอร์ PC (Windows / macOS)
 
-> **สิ่งที่ต้องมีบน PC:**
-> - **JDK 17** (เช่น Eclipse Temurin 17) ตั้งค่า `JAVA_HOME` ให้เรียบร้อย
-> - **Android SDK** (API 35) พร้อม `ANDROID_HOME` หรือกำหนด `sdk.dir` ในไฟล์ `local.properties`
->   - ตัวอย่าง `local.properties` บน Windows:
->     ```properties
->     sdk.dir=C\:\\Users\\<YourUser>\\AppData\\Local\\Android\\Sdk
->     ```
+#### วิธีที่ 1: รันผ่านโปรแกรมจำลอง Android บน PC (ง่ายที่สุด ไม่ต้องลงเครื่องมือเขียนโปรแกรม)
+1. ดาวน์โหลดไฟล์ **`E-Cest-Debug-APK`** จากแท็บ **Actions** บน GitHub แล้วแตกไฟล์ `.zip` ให้ได้ไฟล์ **`app-debug.apk`** (ขั้นตอนเดียวกับด้านบน)
+2. เปิดโปรแกรมจำลอง Android บน PC ที่มีอยู่ (เช่น **BlueStacks**, **LDPlayer**, **NoxPlayer**, **MuMu Player** หรือ **Android Studio Emulator**)
+3. ลากไฟล์ **`app-debug.apk`** ไปวางลงในหน้าต่างโปรแกรมจำลอง (Drag & Drop) หรือกดปุ่ม **Install APK** แล้วเลือกไฟล์ `app-debug.apk`
+4. รอติดตั้งเสร็จ แล้วคลิกไอคอน **E-Cest** เพื่อเริ่มใช้งานบนหน้าจอ PC ได้เลย
 
-#### วิธีที่ 1: รันผ่าน Android Studio (สะดวกที่สุดบน PC)
-1. เปิด **Android Studio** -> เลือก **Open** -> เลือกโฟลเดอร์ `e:\E-Cest`
-2. รอ Gradle Sync จนเสร็จ (หากยังไม่มี `gradle-wrapper.jar` ระบบจะใช้ Gradle ตาม `gradle-wrapper.properties` หรือให้รัน `gradlew.bat --version` 1 ครั้ง)
-3. สร้างหรือเลือก **Android Emulator** (แนะนำ Pixel / API 34–35, Min SDK 26+) ที่ Device Manager
-4. กดปุ่ม **Run ▶** (หรือ `Shift + F10`) เพื่อเปิดแอป E-Cest บน Emulator บนหน้าจอ PC
+#### วิธีที่ 2: เปิดรันจากโค้ดด้วย Android Studio (กรณีต้องการรันผ่าน Source Code)
+1. ดาวน์โหลดโค้ดจาก GitHub (กด **Code -> Download ZIP** แล้วแตกไฟล์ หรือ `git clone <REPO_URL>`)
+2. เปิดโปรแกรม **Android Studio** -> เลือก **Open** -> เลือกโฟลเดอร์โปรเจกต์ `E-Cest` แล้วรอ Gradle โหลดสักครู่
+3. เลือกหรือสร้าง **Virtual Device (Emulator)** ที่มุมขวาบน (แนะนำ Android 8.0 / API 26 ขึ้นไป)
+4. กดปุ่ม **Run (▶)** แอปจะเปิดขึ้นมาบนหน้าจอ Emulator อัตโนมัติ
 
-#### วิธีที่ 2: รันผ่าน Command Line + Android Emulator (ไม่ต้องเปิด Android Studio)
-1. เปิด Android Emulator จาก Terminal:
-   ```bash
-   emulator -list-avds
-   emulator -avd <AVD_NAME>
-   ```
-2. เปิด Terminal อีกหน้าต่างในโฟลเดอร์โปรเจกต์ `E-Cest` แล้วสั่ง Build + ติดตั้ง + เปิดแอปอัตโนมัติ:
-   - **Windows:**
-     ```bat
-     gradlew.bat installDebug
-     adb shell am start -n com.ecest.app/.MainActivity
-     ```
-   - **macOS / Linux:**
-     ```bash
-     chmod +x gradlew
-     ./gradlew installDebug
-     adb shell am start -n com.ecest.app/.MainActivity
-     ```
+*(ทางเลือก Command Line สำหรับผู้ที่มี JDK 17 และ Android SDK อยู่แล้ว: สร้างไฟล์ `local.properties` ระบุ `sdk.dir=...` จากนั้นเปิด Emulator แล้วรัน `./gradlew installDebug` หรือ `gradlew.bat installDebug`)*
 
 ---
 
-### C. ลำดับการทดสอบฟีเจอร์หลังเปิดแอป (Quick Walkthrough)
-1. **Guest Mode:** เปิดแอปจะเข้าสู่หน้าร้านทันที สามารถค้นหา กรองหมวดหมู่ ดูรายละเอียดสินค้าและรีวิวได้ แต่หากกดซื้อ/เพิ่มลงตะกร้า/เก็บคูปอง/เขียนรีวิว ระบบจะพาไปหน้า **Sign In**
-2. **Customer Flow:** เข้าสู่ระบบด้วยบัญชี Customer -> กด **Claim** คูปองในแท็บ Vouchers -> หยิบสินค้าลงตะกร้า -> เลือกคูปอง 2 ชั้น (`STORE` + `PLATFORM`) -> กดชำระเงิน (ทดสอบทั้งจ่ายสำเร็จและปุ่ม Test Payment Failure) -> ดู Timeline 8 สถานะในแท็บ **Orders** และลองกดเขียนรีวิวสินค้าที่สถานะ `DELIVERED`
-3. **Store & Operations Flow:** Sign Out แล้วสลับล็อกอินเป็น `STORE_MANAGER` (เพิ่ม/แก้ไข/ลบสินค้า, สร้างคูปองร้าน, เพิ่มพนักงาน), `STORE_STAFF` (แพ็กพัสดุ, ปรับสต็อกเบื้องต้น), `HUB_STAFF` -> `COURIER` -> `FINANCE` -> `PR` -> `INFLUENCER` -> `ADMIN` เพื่อดู Dashboard และสิทธิ์ที่แยกจากกันอย่างชัดเจน
+### C. วิธีทดลองใช้งานแอปเบื้องต้น (สำหรับผู้ทดสอบ)
+1. **เข้าใช้งานครั้งแรก (Guest Mode):** เปิดแอปขึ้นมาจะดูสินค้า ค้นหา กรองตามหมวดหมู่ กดดูรายละเอียดสินค้าและอ่านรีวิวได้ทันที แต่ถ้ากด *ซื้อสินค้า / เพิ่มลงตะกร้า / เก็บคูปอง / เขียนรีวิว* แอปจะพาไปหน้า **Sign In**
+2. **ทดลองซื้อของแบบลูกค้า (Customer):**
+   - กด **Sign In** แล้วกรอก Username / Password ของ **Customer** จากตารางในหัวข้อที่ 6
+   - ไปที่แท็บ **Vouchers** เพื่อกดเก็บคูปอง -> เลือกสินค้าที่แท็บ **Marketplace** กด **Add to Cart**
+   - เปิดแท็บ **Cart** -> เลือกใช้คูปอง 2 ชั้น (คูปองร้าน `STORE` + คูปองแอป `PLATFORM`) -> กด **Pay Safely** เพื่อชำระเงิน
+   - เปิดแท็บ **Orders** เพื่อดูสถานะพัสดุแบบ 8 ขั้นตอน และทดลองกด **Write Verified Review** บนออเดอร์ที่สถานะ `DELIVERED`
+3. **ทดลองสลับบทบาทอื่น (7 Roles + Sub-roles):**
+   - เข้าแท็บ **Workspace / Account** -> กด **Sign Out** มุมขวาบน -> ล็อกอินด้วยบัญชีอื่นจากตารางด้านล่าง เช่น `STORE_MANAGER`, `STORE_STAFF`, `HUB_STAFF`, `COURIER`, `FINANCE`, `PR`, `INFLUENCER` หรือ `ADMIN` เพื่อดูหน้า Dashboard และสิทธิ์การใช้งานของแต่ละตำแหน่ง
 
 ---
 
