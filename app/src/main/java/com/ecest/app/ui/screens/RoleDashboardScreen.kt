@@ -18,6 +18,8 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -29,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.ecest.app.data.model.AffiliateLink
+import com.ecest.app.data.model.AppLanguage
 import com.ecest.app.data.model.AuditLogEntry
 import com.ecest.app.data.model.AuthSession
 import com.ecest.app.data.model.Campaign
@@ -42,18 +45,21 @@ import com.ecest.app.data.model.Product
 import com.ecest.app.data.model.RefundRequest
 import com.ecest.app.data.model.Store
 import com.ecest.app.data.model.StoreStatus
+import com.ecest.app.data.model.ThemeMode
 import com.ecest.app.data.model.UserAccount
 import com.ecest.app.data.model.UserRole
+import com.ecest.app.ui.components.LanguageSwitcherPill
 import com.ecest.app.ui.components.StatusPill
-import com.ecest.app.ui.theme.ECestAccent
-import com.ecest.app.ui.theme.ECestInfoSoft
-import com.ecest.app.ui.theme.ECestPrimary
-import com.ecest.app.ui.theme.ECestSurface
-import com.ecest.app.ui.theme.ECestTextSecondary
+import com.ecest.app.ui.i18n.Strings
+import com.ecest.app.ui.theme.ECestThemeColors
 
 @Composable
 fun RoleDashboardScreen(
     session: AuthSession?,
+    currentLanguage: AppLanguage,
+    themeMode: ThemeMode,
+    onSelectLanguage: (AppLanguage) -> Unit,
+    onSelectThemeMode: (ThemeMode) -> Unit,
     users: List<UserAccount>,
     stores: List<Store>,
     products: List<Product>,
@@ -69,7 +75,7 @@ fun RoleDashboardScreen(
     onLogout: () -> Unit,
     onToggleUserActive: (String) -> Unit,
     onUpdateStoreStatus: (String, StoreStatus) -> Unit,
-    onUpsertProduct: (String?, String, String, String, String, String, String) -> Unit,
+    onUpsertProduct: (String?, String, String, String, String, String, String, String) -> Unit,
     onUpdateBasicStock: (String, String) -> Unit,
     onDeleteProduct: (String) -> Unit,
     onCreateCoupon: (String, CouponScope, String?, CouponDiscountType, String, String, String, String) -> Unit,
@@ -81,12 +87,15 @@ fun RoleDashboardScreen(
     onToggleCampaign: (String) -> Unit,
     onPostInfluencerPromo: (String, String, String, Int, String) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ECestSurface)
+            .background(colors.background)
     ) {
-        Surface(color = ECestPrimary, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = colors.headerBg, modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -96,13 +105,13 @@ fun RoleDashboardScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (session == null) "Account & Role Workspace" else session.displayName,
+                        text = if (session == null) strings.profileSettingsTitle else session.displayName,
                         style = MaterialTheme.typography.headlineSmall,
                         color = Color.White
                     )
                     Text(
                         text = if (session == null) {
-                            "Guest Mode — Sign in for Customer or Staff workspace"
+                            strings.guestBrowseSubtitle
                         } else {
                             "${session.role.label} • ${session.subRole.label} (${session.username})"
                         },
@@ -116,46 +125,95 @@ fun RoleDashboardScreen(
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
                     ) {
-                        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = "Sign Out")
+                        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = strings.signOut)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Sign Out")
+                        Text(strings.signOut)
                     }
                 }
             }
         }
 
-        if (session == null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(Icons.Outlined.Person, contentDescription = null, tint = ECestPrimary)
-                Spacer(modifier = Modifier.height(10.dp))
-                Text("You are browsing in Guest Mode", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Sign in to access Customer checkout or Store, Logistic, Finance, PR, Influencer, and Admin tools.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ECestTextSecondary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(
-                    onClick = onOpenLogin,
-                    colors = ButtonDefaults.buttonColors(containerColor = ECestAccent),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text("Sign In Now")
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // Preferences Card: Language (TH | EN) & Theme (Light / Dark / System)
+            item {
+                DashboardCard {
+                    Text(
+                        text = strings.appearanceLanguageSection,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.primary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(strings.languageSettingLabel, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+                        LanguageSwitcherPill(
+                            currentLanguage = currentLanguage,
+                            onSelectLanguage = onSelectLanguage,
+                            onHeader = false
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(strings.themeSettingLabel, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val themeOptions = listOf(
+                            ThemeMode.LIGHT to strings.themeLight,
+                            ThemeMode.DARK to strings.themeDark,
+                            ThemeMode.SYSTEM to strings.themeSystem
+                        )
+                        themeOptions.forEach { (mode, label) ->
+                            val selected = themeMode == mode
+                            FilterChip(
+                                selected = selected,
+                                onClick = { onSelectThemeMode(mode) },
+                                label = { Text(label) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = colors.primary,
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
                 }
             }
-        } else {
-            LazyColumn(
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
+
+            if (session == null) {
+                item {
+                    DashboardCard {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(Icons.Outlined.Person, contentDescription = null, tint = colors.primary)
+                            Text(strings.guestModeBannerTitle, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = strings.guestModeBannerDesc,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Button(
+                            onClick = onOpenLogin,
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.accent),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(strings.signInNow)
+                        }
+                    }
+                }
+            } else {
                 item {
                     when (session.role) {
                         UserRole.ADMIN -> AdminDashboardSection(
@@ -166,6 +224,7 @@ fun RoleDashboardScreen(
                             auditLogs = auditLogs,
                             onToggleUserActive = onToggleUserActive,
                             onUpdateStoreStatus = onUpdateStoreStatus,
+                            onUpsertProduct = onUpsertProduct,
                             onDeleteProduct = onDeleteProduct,
                             onToggleCoupon = onToggleCouponActive
                         )
@@ -173,14 +232,14 @@ fun RoleDashboardScreen(
                         UserRole.CUSTOMER -> {
                             val myOrderCount = orders.count { it.customerId == session.userId }
                             DashboardCard {
-                                Text("Customer Account Overview", style = MaterialTheme.typography.titleMedium, color = ECestPrimary)
-                                StatusPill("Verified Shopper", ECestInfoSoft, ECestPrimary)
-                                Text("Orders placed: $myOrderCount", style = MaterialTheme.typography.bodyMedium)
-                                Text("Claimed vouchers: $claimedCouponCount", style = MaterialTheme.typography.bodyMedium)
+                                Text(strings.roleCustomerHeader, style = MaterialTheme.typography.titleMedium, color = colors.primary)
+                                StatusPill("Verified Shopper", colors.infoSoft, colors.primary)
+                                Text("Orders placed: $myOrderCount", style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+                                Text("Claimed vouchers: $claimedCouponCount", style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
                                 Text(
                                     "Use Marketplace to shop, Vouchers to claim coupons, and Orders to track 8-step shipping or post Verified Purchase reviews.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = ECestTextSecondary
+                                    color = colors.textSecondary
                                 )
                             }
                         }

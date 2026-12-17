@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -36,17 +38,12 @@ import com.ecest.app.data.model.Product
 import com.ecest.app.data.model.UserAccount
 import com.ecest.app.data.model.UserSubRole
 import com.ecest.app.ui.components.OrderStatusBadge
+import com.ecest.app.ui.components.ProductImage
 import com.ecest.app.ui.components.StatusPill
 import com.ecest.app.ui.components.VerifiedBadge
 import com.ecest.app.ui.components.formatBaht
-import com.ecest.app.ui.theme.ECestAccent
-import com.ecest.app.ui.theme.ECestAccentSoft
-import com.ecest.app.ui.theme.ECestDanger
-import com.ecest.app.ui.theme.ECestInfoSoft
-import com.ecest.app.ui.theme.ECestPrimary
-import com.ecest.app.ui.theme.ECestSecondary
-import com.ecest.app.ui.theme.ECestSuccess
-import com.ecest.app.ui.theme.ECestTextSecondary
+import com.ecest.app.ui.i18n.Strings
+import com.ecest.app.ui.theme.ECestThemeColors
 
 @Composable
 fun StoreDashboardSection(
@@ -55,13 +52,15 @@ fun StoreDashboardSection(
     orders: List<Order>,
     coupons: List<Coupon>,
     users: List<UserAccount>,
-    onUpsertProduct: (String?, String, String, String, String, String, String) -> Unit,
+    onUpsertProduct: (String?, String, String, String, String, String, String, String) -> Unit,
     onUpdateBasicStock: (String, String) -> Unit,
     onDeleteProduct: (String) -> Unit,
     onCreateStoreCoupon: (String, CouponDiscountType, String, String, String, String) -> Unit,
     onAddStoreStaff: (String, String, CharArray) -> Unit,
     onPackOrder: (String) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     val storeId = session.storeId ?: "user-ecs1"
     val isManager = session.subRole == UserSubRole.STORE_MANAGER
     val storeProducts = products.filter { it.storeId == storeId }
@@ -75,6 +74,7 @@ fun StoreDashboardSection(
     var pDesc by remember { mutableStateOf("") }
     var pPrice by remember { mutableStateOf("") }
     var pStock by remember { mutableStateOf("") }
+    var pImageUrl by remember { mutableStateOf("") }
 
     var cpCode by remember { mutableStateOf("") }
     var cpValue by remember { mutableStateOf("") }
@@ -90,9 +90,9 @@ fun StoreDashboardSection(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         DashboardCard {
             Text(
-                text = if (isManager) "Store Manager Workspace ($storeId)" else "Store Staff Workspace ($storeId)",
+                text = if (isManager) "${strings.roleStoreManagerHeader} ($storeId)" else "${strings.roleStoreStaffHeader} ($storeId)",
                 style = MaterialTheme.typography.titleMedium,
-                color = ECestPrimary
+                color = colors.primary
             )
             Text(
                 text = if (isManager) {
@@ -100,12 +100,13 @@ fun StoreDashboardSection(
                 } else {
                     "Staff access: View orders, pack parcels, basic stock updates only (Catalog delete & coupons restricted)"
                 },
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary
             )
         }
 
         // Orders to Pack (Both Manager & Staff)
-        Text("Store Orders (${storeOrders.size})", style = MaterialTheme.typography.titleMedium)
+        Text("Store Orders (${storeOrders.size})", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
         storeOrders.forEach { order ->
             DashboardCard {
                 Row(
@@ -113,17 +114,17 @@ fun StoreDashboardSection(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("${order.id} • ${formatBaht(order.totalAmount)}", style = MaterialTheme.typography.titleSmall)
+                    Text("${order.id} • ${formatBaht(order.totalAmount)}", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
                     OrderStatusBadge(order.status)
                 }
                 order.items.forEach { item ->
-                    Text("${item.quantity}x ${item.productName}", style = MaterialTheme.typography.bodySmall)
+                    Text("${item.quantity}x ${item.productName}", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                 }
                 if (order.status == OrderStatus.PAID) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Button(
                         onClick = { onPackOrder(order.id) },
-                        colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                     ) {
                         Text("Pack Parcel (Mark PACKING)")
                     }
@@ -135,30 +136,40 @@ fun StoreDashboardSection(
         if (isManager) {
             DashboardCard {
                 Text(
-                    text = if (editingId == null) "Add New Product" else "Edit Product ($editingId)",
-                    style = MaterialTheme.typography.titleMedium
+                    text = if (editingId == null) strings.addProductTitle else "${strings.editProductTitle} ($editingId)",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary
                 )
-                OutlinedTextField(value = pName, onValueChange = { pName = it }, label = { Text("Product Name") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = pCategory, onValueChange = { pCategory = it }, label = { Text("Category") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = pDesc, onValueChange = { pDesc = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = pName, onValueChange = { pName = it }, label = { Text(strings.productNameLabel) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = pCategory, onValueChange = { pCategory = it }, label = { Text(strings.productCategoryLabel) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = pDesc, onValueChange = { pDesc = it }, label = { Text(strings.productDescLabel) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = pImageUrl,
+                    onValueChange = { pImageUrl = it },
+                    label = { Text(strings.productImageUrlLabel) },
+                    placeholder = { Text("https://images.unsplash.com/...") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = pPrice, onValueChange = { pPrice = it }, label = { Text("Price (฿)") }, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = pStock, onValueChange = { pStock = it }, label = { Text("Stock") }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = pPrice, onValueChange = { pPrice = it }, label = { Text(strings.productPriceLabel) }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = pStock, onValueChange = { pStock = it }, label = { Text(strings.productStockLabel) }, modifier = Modifier.weight(1f))
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = {
-                            onUpsertProduct(editingId, storeId, pName, pCategory, pDesc, pPrice, pStock)
+                            onUpsertProduct(editingId, storeId, pName, pCategory, pDesc, pPrice, pStock, pImageUrl)
                             editingId = null
                             pName = ""
                             pDesc = ""
                             pPrice = ""
                             pStock = ""
+                            pImageUrl = ""
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                     ) {
-                        Text(if (editingId == null) "Add Product" else "Save Changes")
+                        Text(if (editingId == null) strings.addProductBtn else strings.saveChanges)
                     }
                     if (editingId != null) {
                         OutlinedButton(onClick = {
@@ -167,8 +178,9 @@ fun StoreDashboardSection(
                             pDesc = ""
                             pPrice = ""
                             pStock = ""
+                            pImageUrl = ""
                         }) {
-                            Text("Cancel")
+                            Text(strings.cancel)
                         }
                     }
                 }
@@ -176,16 +188,32 @@ fun StoreDashboardSection(
         }
 
         // Store Products List
-        Text("Store Inventory (${storeProducts.size})", style = MaterialTheme.typography.titleMedium)
+        Text("${strings.storeInventoryTitle} (${storeProducts.size})", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
         storeProducts.forEach { product ->
             var quickStock by remember(product.id, product.stock) { mutableStateOf(product.stock.toString()) }
             DashboardCard {
-                Text(product.name, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text = "${formatBaht(product.price)} • ${product.category} • Sold ${product.soldCount}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ECestSecondary
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ProductImage(
+                        imageUrl = product.imageUrl,
+                        category = product.category,
+                        contentDescription = product.name,
+                        modifier = Modifier.size(56.dp),
+                        cornerRadius = 8.dp,
+                        iconSize = 24.dp
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(product.name, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                        Text(
+                            text = "${formatBaht(product.price)} • ${product.category} • ${strings.soldLabel} ${product.soldCount}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.secondary
+                        )
+                    }
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -193,15 +221,15 @@ fun StoreDashboardSection(
                     OutlinedTextField(
                         value = quickStock,
                         onValueChange = { quickStock = it.filter(Char::isDigit) },
-                        label = { Text("Stock") },
+                        label = { Text(strings.productStockLabel) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
                     Button(
                         onClick = { onUpdateBasicStock(product.id, quickStock) },
-                        colors = ButtonDefaults.buttonColors(containerColor = ECestSecondary)
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.secondary)
                     ) {
-                        Text("Set Stock")
+                        Text(strings.setStockBtn)
                     }
                 }
                 if (isManager) {
@@ -213,11 +241,12 @@ fun StoreDashboardSection(
                             pDesc = product.description
                             pPrice = product.price.toString()
                             pStock = product.stock.toString()
+                            pImageUrl = product.imageUrl
                         }) {
                             Text("Edit")
                         }
                         OutlinedButton(onClick = { onDeleteProduct(product.id) }) {
-                            Text("Delete", color = ECestDanger)
+                            Text("Delete", color = colors.danger)
                         }
                     }
                 }
@@ -227,7 +256,7 @@ fun StoreDashboardSection(
         // Manager-only Coupons & Staff
         if (isManager) {
             DashboardCard {
-                Text("Create Store Coupon", style = MaterialTheme.typography.titleMedium)
+                Text("Create Store Coupon", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = cpType == CouponDiscountType.FIXED,
@@ -251,19 +280,19 @@ fun StoreDashboardSection(
                         cpCode = ""
                         cpValue = ""
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                 ) {
                     Text("Create Store Voucher")
                 }
                 storeCoupons.forEach { cp ->
-                    Text("• ${cp.code}: ${cp.description}", style = MaterialTheme.typography.bodySmall)
+                    Text("• ${cp.code}: ${cp.description}", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                 }
             }
 
             DashboardCard {
-                Text("Store Members (${storeMembers.size})", style = MaterialTheme.typography.titleMedium)
+                Text("Store Members (${storeMembers.size})", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
                 storeMembers.forEach { member ->
-                    Text("• ${member.displayName} (${member.username}) — ${member.subRole.label}", style = MaterialTheme.typography.bodySmall)
+                    Text("• ${member.displayName} (${member.username}) — ${member.subRole.label}", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedTextField(value = staffUser, onValueChange = { staffUser = it }, label = { Text("New Staff Username") }, modifier = Modifier.fillMaxWidth())
@@ -282,7 +311,7 @@ fun StoreDashboardSection(
                         staffName = ""
                         staffPass = ""
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                 ) {
                     Text("Add Store Staff")
                 }
@@ -300,6 +329,8 @@ fun PrDashboardSection(
     onCreateCampaign: (String, String, String) -> Unit,
     onToggleCampaign: (String) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     val platformCoupons = coupons.filter { it.scope == CouponScope.PLATFORM }
     var code by remember { mutableStateOf("") }
     var value by remember { mutableStateOf("") }
@@ -311,8 +342,9 @@ fun PrDashboardSection(
     var cmpBadge by remember { mutableStateOf("FLASH SALE") }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(strings.rolePrHeader, style = MaterialTheme.typography.titleMedium, color = colors.primary)
         DashboardCard {
-            Text("Create Platform Coupon", style = MaterialTheme.typography.titleMedium, color = ECestPrimary)
+            Text("Create Platform Coupon", style = MaterialTheme.typography.titleMedium, color = colors.primary)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = type == CouponDiscountType.PERCENT,
@@ -336,7 +368,7 @@ fun PrDashboardSection(
                     code = ""
                     value = ""
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
             ) {
                 Text("Publish Platform Coupon")
             }
@@ -350,8 +382,8 @@ fun PrDashboardSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(cp.code, style = MaterialTheme.typography.titleSmall)
-                        Text(cp.description, style = MaterialTheme.typography.bodySmall)
+                        Text(cp.code, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                        Text(cp.description, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                     }
                     OutlinedButton(onClick = { onToggleCoupon(cp.id) }) {
                         Text(if (cp.isActive) "Disable" else "Enable")
@@ -361,7 +393,7 @@ fun PrDashboardSection(
         }
 
         DashboardCard {
-            Text("Promotional Campaigns", style = MaterialTheme.typography.titleMedium, color = ECestPrimary)
+            Text("Promotional Campaigns", style = MaterialTheme.typography.titleMedium, color = colors.primary)
             OutlinedTextField(value = cmpTitle, onValueChange = { cmpTitle = it }, label = { Text("Campaign Title") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = cmpSubtitle, onValueChange = { cmpSubtitle = it }, label = { Text("Subtitle") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = cmpBadge, onValueChange = { cmpBadge = it }, label = { Text("Badge Label") }, modifier = Modifier.fillMaxWidth())
@@ -371,7 +403,7 @@ fun PrDashboardSection(
                     cmpTitle = ""
                     cmpSubtitle = ""
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = ECestAccent)
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accent)
             ) {
                 Text("Launch Campaign")
             }
@@ -385,9 +417,9 @@ fun PrDashboardSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        StatusPill(cmp.badgeText, ECestAccentSoft, ECestAccent)
-                        Text(cmp.title, style = MaterialTheme.typography.titleSmall)
-                        Text(cmp.subtitle, style = MaterialTheme.typography.bodySmall)
+                        StatusPill(cmp.badgeText, colors.accentSoft, colors.accent)
+                        Text(cmp.title, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                        Text(cmp.subtitle, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                     }
                     OutlinedButton(onClick = { onToggleCampaign(cmp.id) }) {
                         Text(if (cmp.isActive) "Pause" else "Activate")
@@ -405,6 +437,8 @@ fun InfluencerDashboardSection(
     affiliateLinks: List<AffiliateLink>,
     onPostPromo: (String, String, String, Int, String) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     var selectedProductId by remember { mutableStateOf(products.firstOrNull()?.id ?: "prod-01") }
     var affCode by remember { mutableStateOf("CREATOR15") }
     var categoryTag by remember { mutableStateOf("Electronics") }
@@ -420,12 +454,12 @@ fun InfluencerDashboardSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Creator Studio", style = MaterialTheme.typography.titleMedium, color = ECestPrimary)
-                VerifiedBadge(label = "Verified Influencer", isInfluencer = true)
+                Text(strings.roleInfluencerHeader, style = MaterialTheme.typography.titleMedium, color = colors.primary)
+                VerifiedBadge(label = strings.verifiedInfluencerBadge, isInfluencer = true)
             }
-            Text("Tag a product, attach an Affiliate Code, and publish a promotional review.", style = MaterialTheme.typography.bodySmall)
+            Text("Tag a product, attach an Affiliate Code, and publish a promotional review.", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
 
-            Text("Select Tagged Product:", style = MaterialTheme.typography.titleSmall)
+            Text("Select Tagged Product:", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
             products.take(4).forEach { prod ->
                 FilterChip(
                     selected = selectedProductId == prod.id,
@@ -446,23 +480,23 @@ fun InfluencerDashboardSection(
                     onPostPromo(selectedProductId, affCode, categoryTag, rating, comment)
                     comment = ""
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
             ) {
                 Text("Publish Verified Influencer Review")
             }
         }
 
-        Text("My Affiliate Codes (${myLinks.size})", style = MaterialTheme.typography.titleMedium)
+        Text("My Affiliate Codes (${myLinks.size})", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
         myLinks.forEach { link ->
             DashboardCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(link.code, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = ECestPrimary)
-                    StatusPill("${link.clicks} clicks • ${link.conversions} orders", ECestInfoSoft, ECestPrimary)
+                    Text(link.code, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.primary)
+                    StatusPill("${link.clicks} clicks • ${link.conversions} orders", colors.infoSoft, colors.primary)
                 }
-                Text(link.productName, style = MaterialTheme.typography.bodySmall, color = ECestTextSecondary)
+                Text(link.productName, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
             }
         }
     }

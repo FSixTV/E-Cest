@@ -63,8 +63,20 @@ data class Product(
     val price: Double,
     val stock: Int,
     val rating: Double,
-    val soldCount: Int
+    val soldCount: Int,
+    val imageUrl: String = ""
 )
+
+enum class AppLanguage(val code: String, val label: String) {
+    TH("th", "ไทย"),
+    EN("en", "EN")
+}
+
+enum class ThemeMode {
+    LIGHT,
+    DARK,
+    SYSTEM
+}
 
 data class CartItem(
     val productId: String,

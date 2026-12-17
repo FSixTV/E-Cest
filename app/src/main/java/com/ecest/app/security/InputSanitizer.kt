@@ -76,4 +76,16 @@ object InputSanitizer {
             Result.failure(IllegalArgumentException("Enter valid card reference (at least 4 digits)."))
         }
     }
+
+    fun validateHttpsImageUrl(raw: String): Result<String> {
+        val cleaned = raw.replace(controlCharRegex, "").trim().take(500)
+        if (cleaned.isEmpty()) {
+            return Result.success("")
+        }
+        val lower = cleaned.lowercase()
+        if (!lower.startsWith("https://") || cleaned.any { it.isWhitespace() } || cleaned.length < 12) {
+            return Result.failure(IllegalArgumentException("Image URL must be a valid https:// URL."))
+        }
+        return Result.success(cleaned)
+    }
 }

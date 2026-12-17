@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS public.products (
     stock INT NOT NULL CHECK (stock >= 0),
     rating NUMERIC(3,2) NOT NULL DEFAULT 5.00,
     sold_count INT NOT NULL DEFAULT 0,
+    image_url TEXT NOT NULL DEFAULT '',
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -255,18 +256,18 @@ VALUES ('user-ecs1', 'ECS Official Store', 'u-ecs1', 'APPROVED', 4.90)
 ON CONFLICT (id) DO NOTHING;
 
 -- Seed Data: 10 Products bound to user-ecs1
-INSERT INTO public.products (id, store_id, name, category, description, price, stock, rating, sold_count)
+INSERT INTO public.products (id, store_id, name, category, description, price, stock, rating, sold_count, image_url)
 VALUES
-    ('prod-01', 'user-ecs1', 'AeroBuds Pro ANC Wireless Earbuds', 'Electronics', 'Active noise cancelling earbuds with 32h battery and USB-C fast charging.', 1890.00, 28, 4.9, 342),
-    ('prod-02', 'user-ecs1', 'Nordic Tactile Mechanical Keyboard 75%', 'Electronics', 'Hot-swappable aluminum frame keyboard with PBT keycaps and tri-mode wireless.', 2590.00, 16, 4.8, 189),
-    ('prod-03', 'user-ecs1', 'Lumen Desk Bar LED Monitor Light', 'Home & Living', 'Asymmetric anti-glare monitor lamp with stepless dimming and warm/cool dial.', 890.00, 42, 4.7, 510),
-    ('prod-04', 'user-ecs1', 'AeroBrew Vacuum Insulated Tumbler 600ml', 'Home & Living', '316 stainless steel thermal mug keeps drinks cold 18h or hot 10h.', 450.00, 75, 4.8, 620),
-    ('prod-05', 'user-ecs1', 'UrbanCommute Water-Repellent Backpack', 'Fashion', '16-inch padded laptop compartment with hidden anti-theft travel pocket.', 1350.00, 22, 4.9, 274),
-    ('prod-06', 'user-ecs1', 'PureMist Hyaluronic Hydrating Serum 50ml', 'Beauty', 'Fragrance-free barrier repair serum with 5% panthenol and multi-molecular HA.', 690.00, 54, 4.8, 415),
-    ('prod-07', 'user-ecs1', 'GaN 65W Dual USB-C Fast Wall Charger', 'Electronics', 'Compact GaN III power adapter supporting PD 3.0 for laptops and phones.', 790.00, 63, 4.9, 812),
-    ('prod-08', 'user-ecs1', 'FlexMat TPE Non-Slip Yoga Mat 8mm', 'Sports', 'High-density dual-layer cushioning mat with alignment lines and carry strap.', 620.00, 37, 4.7, 198),
-    ('prod-09', 'user-ecs1', 'BreezeMesh Ergonomic Lumbar Cushion', 'Office', 'Memory foam lower-back support with breathable washable mesh cover.', 540.00, 48, 4.6, 309),
-    ('prod-10', 'user-ecs1', 'SmartScale Body Composition Analyzer', 'Sports', 'ITO conductive glass scale with 13 body metrics and high-precision sensors.', 1190.00, 19, 4.8, 247)
+    ('prod-01', 'user-ecs1', 'AeroBuds Pro ANC Wireless Earbuds', 'Electronics', 'Active noise cancelling earbuds with 32h battery and USB-C fast charging.', 1890.00, 28, 4.9, 342, 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80'),
+    ('prod-02', 'user-ecs1', 'Nordic Tactile Mechanical Keyboard 75%', 'Electronics', 'Hot-swappable aluminum frame keyboard with PBT keycaps and tri-mode wireless.', 2590.00, 16, 4.8, 189, 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80'),
+    ('prod-03', 'user-ecs1', 'Lumen Desk Bar LED Monitor Light', 'Home & Living', 'Asymmetric anti-glare monitor lamp with stepless dimming and warm/cool dial.', 890.00, 42, 4.7, 510, 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80'),
+    ('prod-04', 'user-ecs1', 'AeroBrew Vacuum Insulated Tumbler 600ml', 'Home & Living', '316 stainless steel thermal mug keeps drinks cold 18h or hot 10h.', 450.00, 75, 4.8, 620, 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80'),
+    ('prod-05', 'user-ecs1', 'UrbanCommute Water-Repellent Backpack', 'Fashion', '16-inch padded laptop compartment with hidden anti-theft travel pocket.', 1350.00, 22, 4.9, 274, 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80'),
+    ('prod-06', 'user-ecs1', 'PureMist Hyaluronic Hydrating Serum 50ml', 'Beauty', 'Fragrance-free barrier repair serum with 5% panthenol and multi-molecular HA.', 690.00, 54, 4.8, 415, 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'),
+    ('prod-07', 'user-ecs1', 'GaN 65W Dual USB-C Fast Wall Charger', 'Electronics', 'Compact GaN III power adapter supporting PD 3.0 for laptops and phones.', 790.00, 63, 4.9, 812, 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80'),
+    ('prod-08', 'user-ecs1', 'FlexMat TPE Non-Slip Yoga Mat 8mm', 'Sports', 'High-density dual-layer cushioning mat with alignment lines and carry strap.', 620.00, 37, 4.7, 198, 'https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?auto=format&fit=crop&w=600&q=80'),
+    ('prod-09', 'user-ecs1', 'BreezeMesh Ergonomic Lumbar Cushion', 'Office', 'Memory foam lower-back support with breathable washable mesh cover.', 540.00, 48, 4.6, 309, 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=600&q=80'),
+    ('prod-10', 'user-ecs1', 'SmartScale Body Composition Analyzer', 'Sports', 'ITO conductive glass scale with 13 body metrics and high-precision sensors.', 1190.00, 19, 4.8, 247, 'https://images.unsplash.com/photo-1576678927484-cc907957088c?auto=format&fit=crop&w=600&q=80')
 ON CONFLICT (id) DO NOTHING;
 
 -- Seed Data: 2-Tier Coupons & Campaigns

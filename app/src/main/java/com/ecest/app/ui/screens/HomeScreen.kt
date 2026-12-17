@@ -39,20 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.ecest.app.data.model.AppLanguage
 import com.ecest.app.data.model.AuthSession
 import com.ecest.app.data.model.Campaign
 import com.ecest.app.data.model.Product
+import com.ecest.app.ui.components.LanguageSwitcherPill
 import com.ecest.app.ui.components.ProductGridCard
 import com.ecest.app.ui.components.StatusPill
-import com.ecest.app.ui.theme.ECestAccent
-import com.ecest.app.ui.theme.ECestAccentSoft
-import com.ecest.app.ui.theme.ECestBorder
-import com.ecest.app.ui.theme.ECestInfoSoft
-import com.ecest.app.ui.theme.ECestPrimary
-import com.ecest.app.ui.theme.ECestSecondary
-import com.ecest.app.ui.theme.ECestSurface
-import com.ecest.app.ui.theme.ECestTextPrimary
-import com.ecest.app.ui.theme.ECestTextSecondary
+import com.ecest.app.ui.components.ThemeToggleIconButton
+import com.ecest.app.ui.i18n.Strings
+import com.ecest.app.ui.theme.ECestThemeColors
 
 @Composable
 fun HomeScreen(
@@ -62,22 +58,26 @@ fun HomeScreen(
     products: List<Product>,
     campaigns: List<Campaign>,
     syncStatus: String,
+    currentLanguage: AppLanguage,
+    onSelectLanguage: (AppLanguage) -> Unit,
+    onToggleTheme: () -> Unit,
     onSearchChange: (String) -> Unit,
     onCategorySelect: (String) -> Unit,
     onProductClick: (String) -> Unit,
     onOpenLogin: () -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     val categories = listOf("All", "Electronics", "Home & Living", "Fashion", "Beauty", "Sports", "Office")
     val activeCampaign = campaigns.firstOrNull { it.isActive }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ECestSurface)
+            .background(colors.background)
     ) {
-        // Clean semi-formal Marketplace Header
         Surface(
-            color = ECestPrimary,
+            color = colors.headerBg,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
@@ -86,38 +86,58 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "E-Cest Marketplace",
+                            text = strings.appTitle,
                             style = MaterialTheme.typography.headlineSmall,
                             color = Color.White
                         )
                         Text(
-                            text = if (session == null) "Guest Mode • Browse & Search" else "${session.displayName} • ${session.role.label}",
+                            text = if (session == null) {
+                                strings.guestBrowseSubtitle
+                            } else {
+                                "${session.displayName} • ${session.role.label}"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.85f)
                         )
                     }
-                    if (session == null) {
-                        Button(
-                            onClick = onOpenLogin,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = ECestAccent,
-                                contentColor = Color.White
-                            ),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Icon(Icons.Outlined.Person, contentDescription = null)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Sign In")
-                        }
-                    } else {
-                        StatusPill(
-                            text = session.subRole.label.takeIf { it != "Standard" } ?: session.role.label,
-                            backgroundColor = ECestInfoSoft,
-                            contentColor = ECestPrimary
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        LanguageSwitcherPill(
+                            currentLanguage = currentLanguage,
+                            onSelectLanguage = onSelectLanguage,
+                            onHeader = true
                         )
+                        ThemeToggleIconButton(
+                            isDark = colors.isDark,
+                            onToggle = onToggleTheme,
+                            tint = Color.White
+                        )
+                        if (session == null) {
+                            Button(
+                                onClick = onOpenLogin,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colors.accent,
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Icon(Icons.Outlined.Person, contentDescription = null)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(strings.signIn)
+                            }
+                        } else {
+                            StatusPill(
+                                text = session.subRole.label.takeIf { it != "Standard" } ?: session.role.label,
+                                backgroundColor = colors.infoSoft,
+                                contentColor = colors.primary
+                            )
+                        }
                     }
                 }
 
@@ -126,17 +146,19 @@ fun HomeScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchChange,
-                    placeholder = { Text("Search products, categories, store items...") },
+                    placeholder = { Text(strings.searchPlaceholder) },
                     leadingIcon = {
-                        Icon(Icons.Outlined.Search, contentDescription = "Search", tint = ECestSecondary)
+                        Icon(Icons.Outlined.Search, contentDescription = null, tint = colors.secondary)
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
-                        focusedBorderColor = ECestSecondary,
-                        unfocusedBorderColor = Color.Transparent
+                        focusedContainerColor = colors.cardBg,
+                        unfocusedContainerColor = colors.cardBg,
+                        focusedTextColor = colors.textPrimary,
+                        unfocusedTextColor = colors.textPrimary,
+                        focusedBorderColor = colors.secondary,
+                        unfocusedBorderColor = colors.border
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -153,9 +175,9 @@ fun HomeScreen(
             if (activeCampaign != null) {
                 item(span = { GridItemSpan(2) }) {
                     Surface(
-                        color = Color.White,
+                        color = colors.cardBg,
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, ECestBorder)
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
                         Row(
                             modifier = Modifier
@@ -166,25 +188,25 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Campaign,
                                 contentDescription = null,
-                                tint = ECestAccent
+                                tint = colors.accent
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 StatusPill(
                                     text = activeCampaign.badgeText,
-                                    backgroundColor = ECestAccentSoft,
-                                    contentColor = ECestAccent
+                                    backgroundColor = colors.accentSoft,
+                                    contentColor = colors.accent
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = activeCampaign.title,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = ECestTextPrimary
+                                    color = colors.textPrimary
                                 )
                                 Text(
                                     text = activeCampaign.subtitle,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = ECestTextSecondary
+                                    color = colors.textSecondary
                                 )
                             }
                         }
@@ -196,20 +218,21 @@ fun HomeScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(categories) { category ->
                         val selected = category == selectedCategory
+                        val displayCat = if (category == "All") strings.catAll else category
                         FilterChip(
                             selected = selected,
                             onClick = { onCategorySelect(category) },
-                            label = { Text(category) },
+                            label = { Text(displayCat) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = ECestPrimary,
+                                selectedContainerColor = colors.primary,
                                 selectedLabelColor = Color.White,
-                                containerColor = Color.White,
-                                labelColor = ECestTextPrimary
+                                containerColor = colors.cardBg,
+                                labelColor = colors.textPrimary
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = selected,
-                                borderColor = ECestBorder
+                                borderColor = colors.border
                             )
                         )
                     }
@@ -223,14 +246,15 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Recommended Products (${products.size})",
+                        text = "${strings.recommendedProducts} (${products.size})",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary
                     )
                     Text(
                         text = syncStatus,
                         style = MaterialTheme.typography.bodySmall,
-                        color = ECestTextSecondary
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -238,9 +262,9 @@ fun HomeScreen(
             if (products.isEmpty()) {
                 item(span = { GridItemSpan(2) }) {
                     Surface(
-                        color = Color.White,
+                        color = colors.cardBg,
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, ECestBorder)
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
                         Column(
                             modifier = Modifier
@@ -248,11 +272,16 @@ fun HomeScreen(
                                 .padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("No matching products found.", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                strings.noMatchingProducts,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = colors.textPrimary
+                            )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                "Try clearing your search or choosing another category.",
-                                style = MaterialTheme.typography.bodySmall
+                                strings.noMatchingHint,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary
                             )
                         }
                     }

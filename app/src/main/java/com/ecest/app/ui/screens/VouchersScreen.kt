@@ -35,16 +35,8 @@ import com.ecest.app.data.model.CouponDiscountType
 import com.ecest.app.data.model.CouponScope
 import com.ecest.app.ui.components.StatusPill
 import com.ecest.app.ui.components.formatBaht
-import com.ecest.app.ui.theme.ECestAccent
-import com.ecest.app.ui.theme.ECestAccentSoft
-import com.ecest.app.ui.theme.ECestBorder
-import com.ecest.app.ui.theme.ECestInfoSoft
-import com.ecest.app.ui.theme.ECestPrimary
-import com.ecest.app.ui.theme.ECestSuccess
-import com.ecest.app.ui.theme.ECestSuccessSoft
-import com.ecest.app.ui.theme.ECestSurface
-import com.ecest.app.ui.theme.ECestTextPrimary
-import com.ecest.app.ui.theme.ECestTextSecondary
+import com.ecest.app.ui.i18n.Strings
+import com.ecest.app.ui.theme.ECestThemeColors
 
 @Composable
 fun VouchersScreen(
@@ -53,22 +45,24 @@ fun VouchersScreen(
     claimedIds: Set<String>,
     onClaimCoupon: (String) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     val activeCoupons = coupons.filter { it.isActive }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ECestSurface)
+            .background(colors.background)
     ) {
-        Surface(color = ECestPrimary, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = colors.headerBg, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "E-Cest Voucher Center",
+                    text = strings.voucherCenterTitle,
                     style = MaterialTheme.typography.headlineSmall,
                     color = Color.White
                 )
                 Text(
-                    text = "Stack 1 Store Coupon + 1 Platform Coupon at checkout",
+                    text = strings.voucherCenterSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.85f)
                 )
@@ -89,8 +83,8 @@ fun VouchersScreen(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, ECestBorder)
+                    color = colors.cardBg,
+                    border = BorderStroke(1.dp, colors.border)
                 ) {
                     Row(
                         modifier = Modifier
@@ -101,7 +95,7 @@ fun VouchersScreen(
                         Icon(
                             imageVector = Icons.Outlined.ConfirmationNumber,
                             contentDescription = null,
-                            tint = if (coupon.scope == CouponScope.PLATFORM) ECestAccent else ECestPrimary
+                            tint = if (coupon.scope == CouponScope.PLATFORM) colors.accent else colors.primary
                         )
                         Column(
                             modifier = Modifier
@@ -111,13 +105,13 @@ fun VouchersScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 StatusPill(
                                     text = coupon.scope.name,
-                                    backgroundColor = if (coupon.scope == CouponScope.PLATFORM) ECestAccentSoft else ECestInfoSoft,
-                                    contentColor = if (coupon.scope == CouponScope.PLATFORM) ECestAccent else ECestPrimary
+                                    backgroundColor = if (coupon.scope == CouponScope.PLATFORM) colors.accentSoft else colors.infoSoft,
+                                    contentColor = if (coupon.scope == CouponScope.PLATFORM) colors.accent else colors.primary
                                 )
                                 StatusPill(
                                     text = discountLabel,
-                                    backgroundColor = ECestSuccessSoft,
-                                    contentColor = ECestSuccess
+                                    backgroundColor = colors.successSoft,
+                                    contentColor = colors.success
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
@@ -125,12 +119,12 @@ fun VouchersScreen(
                                 text = coupon.code,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = ECestTextPrimary
+                                color = colors.textPrimary
                             )
                             Text(
                                 text = coupon.description,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = ECestTextSecondary
+                                color = colors.textSecondary
                             )
                         }
 
@@ -140,15 +134,15 @@ fun VouchersScreen(
                                 enabled = false,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text("Claimed")
+                                Text(strings.claimed)
                             }
                         } else {
                             Button(
                                 onClick = { onClaimCoupon(coupon.id) },
-                                colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary),
+                                colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text(if (session == null) "Sign In" else "Claim")
+                                Text(if (session == null) strings.signIn else strings.claim)
                             }
                         }
                     }

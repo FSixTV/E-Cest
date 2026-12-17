@@ -3,11 +3,13 @@ package com.ecest.app.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.ecest.app.data.model.AppLanguage
 import com.ecest.app.data.model.CheckoutPricing
 import com.ecest.app.data.model.CouponDiscountType
 import com.ecest.app.data.model.CouponScope
 import com.ecest.app.data.model.OrderStatus
 import com.ecest.app.data.model.StoreStatus
+import com.ecest.app.data.model.ThemeMode
 import com.ecest.app.data.model.UserRole
 import com.ecest.app.data.repository.ECestRepository
 import com.ecest.app.security.SecureSessionManager
@@ -81,6 +83,12 @@ class ECestViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _syncStatus = MutableStateFlow("Mock Mode")
     val syncStatus: StateFlow<String> = _syncStatus.asStateFlow()
+
+    private val _language = MutableStateFlow(sessionManager.loadLanguage())
+    val language: StateFlow<AppLanguage> = _language.asStateFlow()
+
+    private val _themeMode = MutableStateFlow(sessionManager.loadThemeMode())
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
     val filteredProducts = combine(
         products,
@@ -160,6 +168,21 @@ class ECestViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearFeedback() {
         _feedbackMessage.value = null
+    }
+
+    fun setLanguage(lang: AppLanguage) {
+        _language.value = lang
+        sessionManager.saveLanguage(lang)
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        _themeMode.value = mode
+        sessionManager.saveThemeMode(mode)
+    }
+
+    fun toggleQuickTheme() {
+        val next = if (_themeMode.value == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK
+        setThemeMode(next)
     }
 
     fun login(username: String, passwordChars: CharArray) {
@@ -288,9 +311,10 @@ class ECestViewModel(application: Application) : AndroidViewModel(application) {
         category: String,
         description: String,
         price: String,
-        stock: String
+        stock: String,
+        imageUrl: String = ""
     ) {
-        repository.upsertProduct(productId, storeId, name, category, description, price, stock).fold(
+        repository.upsertProduct(productId, storeId, name, category, description, price, stock, imageUrl).fold(
             onSuccess = { _feedbackMessage.value = "Product '${it.name}' saved." },
             onFailure = { _feedbackMessage.value = it.message }
         )

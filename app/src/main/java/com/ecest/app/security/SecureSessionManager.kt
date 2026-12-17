@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.ecest.app.data.model.AppLanguage
 import com.ecest.app.data.model.AuthSession
+import com.ecest.app.data.model.ThemeMode
 import com.ecest.app.data.model.UserRole
 import com.ecest.app.data.model.UserSubRole
 import java.util.UUID
@@ -70,7 +72,33 @@ class SecureSessionManager(context: Context) {
     }
 
     fun clearSession() {
-        prefs.edit().clear().apply()
+        prefs.edit()
+            .remove(KEY_USER_ID)
+            .remove(KEY_USERNAME)
+            .remove(KEY_DISPLAY_NAME)
+            .remove(KEY_ROLE)
+            .remove(KEY_SUB_ROLE)
+            .remove(KEY_STORE_ID)
+            .remove(KEY_TOKEN)
+            .apply()
+    }
+
+    fun saveLanguage(language: AppLanguage) {
+        prefs.edit().putString(KEY_LANGUAGE, language.code).apply()
+    }
+
+    fun loadLanguage(): AppLanguage {
+        val code = prefs.getString(KEY_LANGUAGE, AppLanguage.TH.code)
+        return AppLanguage.entries.firstOrNull { it.code == code } ?: AppLanguage.TH
+    }
+
+    fun saveThemeMode(mode: ThemeMode) {
+        prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
+    }
+
+    fun loadThemeMode(): ThemeMode {
+        val name = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
+        return runCatching { ThemeMode.valueOf(name) }.getOrDefault(ThemeMode.SYSTEM)
     }
 
     fun generateSessionToken(): String = "ecs_${UUID.randomUUID()}"
@@ -85,5 +113,7 @@ class SecureSessionManager(context: Context) {
         private const val KEY_SUB_ROLE = "sub_role"
         private const val KEY_STORE_ID = "store_id"
         private const val KEY_TOKEN = "session_token"
+        private const val KEY_LANGUAGE = "app_language"
+        private const val KEY_THEME_MODE = "app_theme_mode"
     }
 }

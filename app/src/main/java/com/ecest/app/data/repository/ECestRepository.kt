@@ -459,7 +459,8 @@ class ECestRepository(
         categoryInput: String,
         descriptionInput: String,
         priceInput: String,
-        stockInput: String
+        stockInput: String,
+        imageUrlInput: String = ""
     ): Result<Product> {
         val current = AccessControl.requireAuthenticated(_session.value)
         if (!AccessControl.canManageStoreCatalog(current, storeId)) {
@@ -474,6 +475,7 @@ class ECestRepository(
         }
         val price = InputSanitizer.validatePositiveAmount(priceInput, "Price").getOrElse { return Result.failure(it) }
         val stock = InputSanitizer.validateNonNegativeInt(stockInput, "Stock").getOrElse { return Result.failure(it) }
+        val imageUrl = InputSanitizer.validateHttpsImageUrl(imageUrlInput).getOrElse { return Result.failure(it) }
 
         val existing = productId?.let { id -> _products.value.firstOrNull { it.id == id } }
         val saved = if (existing != null) {
@@ -482,7 +484,8 @@ class ECestRepository(
                 category = category,
                 description = description,
                 price = roundCurrency(price),
-                stock = stock
+                stock = stock,
+                imageUrl = imageUrl
             )
         } else {
             Product(
@@ -494,7 +497,8 @@ class ECestRepository(
                 price = roundCurrency(price),
                 stock = stock,
                 rating = 5.0,
-                soldCount = 0
+                soldCount = 0,
+                imageUrl = imageUrl
             )
         }
 
@@ -1054,7 +1058,8 @@ class ECestRepository(
             price = 1890.0,
             stock = 28,
             rating = 4.9,
-            soldCount = 342
+            soldCount = 342,
+            imageUrl = "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-02",
@@ -1065,7 +1070,8 @@ class ECestRepository(
             price = 2590.0,
             stock = 16,
             rating = 4.8,
-            soldCount = 189
+            soldCount = 189,
+            imageUrl = "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-03",
@@ -1076,7 +1082,8 @@ class ECestRepository(
             price = 890.0,
             stock = 42,
             rating = 4.7,
-            soldCount = 510
+            soldCount = 510,
+            imageUrl = "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-04",
@@ -1087,7 +1094,8 @@ class ECestRepository(
             price = 450.0,
             stock = 75,
             rating = 4.8,
-            soldCount = 620
+            soldCount = 620,
+            imageUrl = "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-05",
@@ -1098,7 +1106,8 @@ class ECestRepository(
             price = 1350.0,
             stock = 22,
             rating = 4.9,
-            soldCount = 274
+            soldCount = 274,
+            imageUrl = "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-06",
@@ -1109,7 +1118,8 @@ class ECestRepository(
             price = 690.0,
             stock = 54,
             rating = 4.8,
-            soldCount = 415
+            soldCount = 415,
+            imageUrl = "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-07",
@@ -1120,7 +1130,8 @@ class ECestRepository(
             price = 790.0,
             stock = 63,
             rating = 4.9,
-            soldCount = 812
+            soldCount = 812,
+            imageUrl = "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-08",
@@ -1131,7 +1142,8 @@ class ECestRepository(
             price = 620.0,
             stock = 37,
             rating = 4.7,
-            soldCount = 198
+            soldCount = 198,
+            imageUrl = "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-09",
@@ -1142,7 +1154,8 @@ class ECestRepository(
             price = 540.0,
             stock = 48,
             rating = 4.6,
-            soldCount = 309
+            soldCount = 309,
+            imageUrl = "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=600&q=80"
         ),
         Product(
             id = "prod-10",
@@ -1153,7 +1166,8 @@ class ECestRepository(
             price = 1190.0,
             stock = 19,
             rating = 4.8,
-            soldCount = 247
+            soldCount = 247,
+            imageUrl = "https://images.unsplash.com/photo-1576678927484-cc907957088c?auto=format&fit=crop&w=600&q=80"
         )
     )
 

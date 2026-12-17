@@ -5,7 +5,7 @@
 ---
 
 ## 1. Tech Stack & Build Configuration
-- **Language & UI:** Kotlin `2.0.21`, Jetpack Compose, Material 3 (Outlined icons, clean `#0F3D82` / `#1E64C8` / `#F6F8FC` / `#0F172A` / `#D97706` palette)
+- **Language & UI:** Kotlin `2.0.21`, Jetpack Compose, Material 3 (Outlined icons, Light & Dark Themes, Thai `th` / English `en` i18n, Coil `2.7.0` `AsyncImage`)
 - **Android Gradle Plugin (AGP):** `8.7.3` (Gradle `8.9`, JDK `17`)
 - **BuildConfig Secrets:** `SUPABASE_URL` and `SUPABASE_ANON_KEY` are read from `local.properties` (never hardcoded in source control)
 - **Cloud Build:** GitHub Actions workflow at `.github/workflows/build.yml`
@@ -29,8 +29,9 @@ com.ecest.app/
 ├── viewmodel/
 │   └── ECestViewModel.kt                # Reactive UI state, Guest Mode redirect, checkout idempotency key lifecycle
 └── ui/
-    ├── theme/                           # Color.kt, Type.kt, Theme.kt
-    ├── components/CommonComponents.kt   # ProductGridCard, ShippingTimelineView, VerifiedBadge, StatusPill
+│   └── theme/                           # Color.kt, Type.kt, Theme.kt (Light / Dark / System)
+│   ├── i18n/                            # AppStrings.kt (Thai default / English live switcher)
+│   ├── components/CommonComponents.kt   # ProductImage (Coil), ProductGridCard, ShippingTimelineView, LanguageSwitcherPill
     └── screens/
         ├── ECestApp.kt                  # Root Scaffold + Bottom Navigation Bar
         ├── HomeScreen.kt                # Marketplace search, campaign banner, categories, 2-col product grid

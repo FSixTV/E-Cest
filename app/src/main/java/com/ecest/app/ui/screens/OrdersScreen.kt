@@ -43,13 +43,8 @@ import com.ecest.app.ui.components.OrderStatusBadge
 import com.ecest.app.ui.components.ShippingTimelineView
 import com.ecest.app.ui.components.StatusPill
 import com.ecest.app.ui.components.formatBaht
-import com.ecest.app.ui.theme.ECestAccent
-import com.ecest.app.ui.theme.ECestAccentSoft
-import com.ecest.app.ui.theme.ECestBorder
-import com.ecest.app.ui.theme.ECestPrimary
-import com.ecest.app.ui.theme.ECestSurface
-import com.ecest.app.ui.theme.ECestTextPrimary
-import com.ecest.app.ui.theme.ECestTextSecondary
+import com.ecest.app.ui.i18n.Strings
+import com.ecest.app.ui.theme.ECestThemeColors
 
 @Composable
 fun OrdersScreen(
@@ -60,6 +55,8 @@ fun OrdersScreen(
     onOpenProductForReview: (String) -> Unit,
     onRequestRefund: (String, String) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     val myOrders = if (session == null) emptyList() else orders.filter { it.customerId == session.userId }
     val txMap = transactions.associateBy { it.id }
 
@@ -69,13 +66,13 @@ fun OrdersScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ECestSurface)
+            .background(colors.background)
     ) {
-        Surface(color = ECestPrimary, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = colors.headerBg, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("My Orders & Tracking", style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                Text(strings.ordersTitle, style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 Text(
-                    text = "8-stage parcel timeline • Verified purchase reviews",
+                    text = strings.ordersSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.85f)
                 )
@@ -90,8 +87,8 @@ fun OrdersScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("No orders yet", style = MaterialTheme.typography.titleMedium)
-                Text("Completed checkouts appear here with live tracking.", style = MaterialTheme.typography.bodySmall)
+                Text(strings.noOrdersTitle, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+                Text(strings.noOrdersHint, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
             }
         } else {
             LazyColumn(
@@ -105,8 +102,8 @@ fun OrdersScreen(
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, ECestBorder)
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(
@@ -114,7 +111,7 @@ fun OrdersScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(order.id, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(order.id, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.textPrimary)
                                 OrderStatusBadge(order.status)
                             }
 
@@ -129,28 +126,29 @@ fun OrdersScreen(
                                     Text(
                                         text = "${item.quantity}x ${item.productName}",
                                         style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textPrimary,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    Text(formatBaht(item.unitPrice * item.quantity), style = MaterialTheme.typography.bodyMedium)
+                                    Text(formatBaht(item.unitPrice * item.quantity), style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
                                 }
                                 if (order.status == OrderStatus.DELIVERED) {
                                     TextButton(onClick = { onOpenProductForReview(item.productId) }) {
-                                        Text("Write Verified Review")
+                                        Text(strings.writeVerifiedReview)
                                     }
                                 }
                             }
 
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = ECestBorder)
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = colors.border)
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Paid Total", style = MaterialTheme.typography.titleSmall)
+                                Text(strings.paidTotalLabel, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
                                 Text(
                                     text = formatBaht(order.totalAmount),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = ECestPrimary,
+                                    color = colors.primary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -158,13 +156,13 @@ fun OrdersScreen(
                                 Text(
                                     text = "Payment: ${tx.maskedMethod} • State: ${tx.state.name}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = ECestTextSecondary
+                                    color = colors.textSecondary
                                 )
                             }
 
                             Spacer(modifier = Modifier.height(10.dp))
 
-                            Text("Shipping Timeline", style = MaterialTheme.typography.titleSmall, color = ECestTextPrimary)
+                            Text(strings.shippingTimelineTitle, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
                             Spacer(modifier = Modifier.height(6.dp))
                             ShippingTimelineView(order.status, order.shippingHistory)
 
@@ -173,15 +171,15 @@ fun OrdersScreen(
                             if (existingRefund != null) {
                                 StatusPill(
                                     text = "Refund ${existingRefund.status.name}: ${existingRefund.reason}",
-                                    backgroundColor = ECestAccentSoft,
-                                    contentColor = ECestAccent
+                                    backgroundColor = colors.accentSoft,
+                                    contentColor = colors.accent
                                 )
                             } else {
                                 OutlinedButton(
                                     onClick = { refundOrderId = order.id },
                                     shape = RoundedCornerShape(8.dp)
                                 ) {
-                                    Text("Request Refund")
+                                    Text(strings.requestRefund)
                                 }
                             }
                         }
@@ -194,12 +192,12 @@ fun OrdersScreen(
     if (refundOrderId != null) {
         AlertDialog(
             onDismissRequest = { refundOrderId = null },
-            title = { Text("Request Refund") },
+            title = { Text(strings.requestRefund) },
             text = {
                 OutlinedTextField(
                     value = refundReason,
                     onValueChange = { refundReason = it },
-                    label = { Text("Reason for refund") },
+                    label = { Text(strings.refundReasonLabel) },
                     modifier = Modifier.fillMaxWidth()
                 )
             },
@@ -210,14 +208,14 @@ fun OrdersScreen(
                         refundOrderId = null
                         refundReason = ""
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                 ) {
-                    Text("Submit")
+                    Text(strings.submit)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { refundOrderId = null }) {
-                    Text("Cancel")
+                    Text(strings.cancel)
                 }
             }
         )

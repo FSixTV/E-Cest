@@ -76,6 +76,7 @@ class SupabaseRestClient(
                 put("stock", product.stock)
                 put("rating", product.rating)
                 put("sold_count", product.soldCount)
+                put("image_url", product.imageUrl)
             }
             try {
                 OutputStreamWriter(conn.outputStream).use { it.write(payload.toString()) }
@@ -104,7 +105,8 @@ class SupabaseRestClient(
                     price = obj.getDouble("price"),
                     stock = obj.getInt("stock"),
                     rating = obj.optDouble("rating", 4.8),
-                    soldCount = obj.optInt("sold_count", 0)
+                    soldCount = obj.optInt("sold_count", 0),
+                    imageUrl = obj.optString("image_url", "")
                 )
             )
         }

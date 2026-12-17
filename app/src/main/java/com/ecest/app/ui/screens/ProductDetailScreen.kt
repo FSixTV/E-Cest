@@ -1,9 +1,7 @@
 package com.ecest.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -44,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecest.app.data.model.AuthSession
@@ -52,20 +49,12 @@ import com.ecest.app.data.model.Product
 import com.ecest.app.data.model.Review
 import com.ecest.app.data.model.ReviewType
 import com.ecest.app.data.model.Store
+import com.ecest.app.ui.components.ProductImage
 import com.ecest.app.ui.components.StatusPill
 import com.ecest.app.ui.components.VerifiedBadge
-import com.ecest.app.ui.components.categoryIcon
 import com.ecest.app.ui.components.formatBaht
-import com.ecest.app.ui.theme.ECestAccent
-import com.ecest.app.ui.theme.ECestBorder
-import com.ecest.app.ui.theme.ECestInfoSoft
-import com.ecest.app.ui.theme.ECestPrimary
-import com.ecest.app.ui.theme.ECestSecondary
-import com.ecest.app.ui.theme.ECestSuccess
-import com.ecest.app.ui.theme.ECestSuccessSoft
-import com.ecest.app.ui.theme.ECestSurface
-import com.ecest.app.ui.theme.ECestTextPrimary
-import com.ecest.app.ui.theme.ECestTextSecondary
+import com.ecest.app.ui.i18n.Strings
+import com.ecest.app.ui.theme.ECestThemeColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,29 +69,32 @@ fun ProductDetailScreen(
     onBuyNow: () -> Unit,
     onSubmitReview: (Int, String) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     var rating by remember { mutableIntStateOf(5) }
     var comment by remember { mutableStateOf("") }
 
     Scaffold(
-        containerColor = ECestSurface,
+        containerColor = colors.background,
         topBar = {
             TopAppBar(
-                title = { Text("Product Details", maxLines = 1) },
+                title = { Text(strings.productDetails, maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = strings.back)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = ECestTextPrimary
+                    containerColor = colors.cardBg,
+                    titleContentColor = colors.textPrimary,
+                    navigationIconContentColor = colors.textPrimary
                 )
             )
         },
         bottomBar = {
             Surface(
-                color = Color.White,
-                border = BorderStroke(1.dp, ECestBorder)
+                color = colors.cardBg,
+                border = BorderStroke(1.dp, colors.border)
             ) {
                 Row(
                     modifier = Modifier
@@ -115,20 +107,20 @@ fun ProductDetailScreen(
                         enabled = product.stock > 0,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, ECestPrimary)
+                        border = BorderStroke(1.dp, colors.primary)
                     ) {
                         Icon(Icons.Outlined.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (session == null) "Sign In to Add" else "Add to Cart")
+                        Text(if (session == null) strings.signInToAdd else strings.addToCart)
                     }
                     Button(
                         onClick = onBuyNow,
                         enabled = product.stock > 0,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                     ) {
-                        Text(if (session == null) "Sign In to Buy" else "Buy Now")
+                        Text(if (session == null) strings.signInToBuy else strings.buyNow)
                     }
                 }
             }
@@ -144,24 +136,20 @@ fun ProductDetailScreen(
             item {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, ECestBorder)
+                    color = colors.cardBg,
+                    border = BorderStroke(1.dp, colors.border)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Box(
+                        ProductImage(
+                            imageUrl = product.imageUrl,
+                            category = product.category,
+                            contentDescription = product.name,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(160.dp)
-                                .background(ECestSurface, RoundedCornerShape(10.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = categoryIcon(product.category),
-                                contentDescription = product.category,
-                                tint = ECestPrimary,
-                                modifier = Modifier.size(64.dp)
-                            )
-                        }
+                                .height(220.dp),
+                            cornerRadius = 12.dp,
+                            iconSize = 64.dp
+                        )
 
                         Spacer(modifier = Modifier.height(14.dp))
 
@@ -171,13 +159,13 @@ fun ProductDetailScreen(
                         ) {
                             StatusPill(
                                 text = product.category,
-                                backgroundColor = ECestInfoSoft,
-                                contentColor = ECestPrimary
+                                backgroundColor = colors.infoSoft,
+                                contentColor = colors.primary
                             )
                             StatusPill(
-                                text = if (product.stock > 0) "In Stock: ${product.stock}" else "Out of Stock",
-                                backgroundColor = ECestSuccessSoft,
-                                contentColor = ECestSuccess
+                                text = if (product.stock > 0) "${strings.inStockPrefix}: ${product.stock}" else strings.outOfStock,
+                                backgroundColor = if (product.stock > 0) colors.successSoft else colors.dangerSoft,
+                                contentColor = if (product.stock > 0) colors.success else colors.danger
                             )
                         }
 
@@ -186,7 +174,7 @@ fun ProductDetailScreen(
                         Text(
                             text = product.name,
                             style = MaterialTheme.typography.headlineSmall,
-                            color = ECestTextPrimary
+                            color = colors.textPrimary
                         )
 
                         Spacer(modifier = Modifier.height(6.dp))
@@ -194,39 +182,39 @@ fun ProductDetailScreen(
                         Text(
                             text = formatBaht(product.price),
                             style = MaterialTheme.typography.headlineSmall,
-                            color = ECestPrimary,
+                            color = colors.primary,
                             fontWeight = FontWeight.Bold
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.Star, contentDescription = null, tint = ECestAccent, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Outlined.Star, contentDescription = null, tint = colors.accent, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "${product.rating} rating • ${product.soldCount} sold",
+                                text = "${product.rating} • ${product.soldCount} ${strings.soldLabel}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = ECestTextSecondary
+                                color = colors.textSecondary
                             )
                         }
 
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = ECestBorder)
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = colors.border)
 
                         Text(
                             text = product.description,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = ECestTextPrimary
+                            color = colors.textPrimary
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.Storefront, contentDescription = null, tint = ECestSecondary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Outlined.Storefront, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Sold by ${store?.name ?: product.storeId} (${product.storeId})",
+                                text = "${strings.soldBy} ${store?.name ?: product.storeId} (${product.storeId})",
                                 style = MaterialTheme.typography.titleSmall,
-                                color = ECestSecondary
+                                color = colors.secondary
                             )
                         }
                     }
@@ -236,13 +224,14 @@ fun ProductDetailScreen(
             item {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, ECestBorder)
+                    color = colors.cardBg,
+                    border = BorderStroke(1.dp, colors.border)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            text = "Customer & Creator Reviews (${reviews.size})",
-                            style = MaterialTheme.typography.titleMedium
+                            text = "${strings.reviewsTitle} (${reviews.size})",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -251,13 +240,13 @@ fun ProductDetailScreen(
                                 onClick = { onSubmitReview(5, "") },
                                 shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text("Sign In to Write a Verified Review")
+                                Text(strings.signInToReview)
                             }
                         } else if (canCustomerReview) {
                             Text(
-                                text = "Verified Purchase unlocked (order DELIVERED)",
+                                text = strings.verifiedPurchaseUnlocked,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = ECestSuccess
+                                color = colors.success
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -267,10 +256,10 @@ fun ProductDetailScreen(
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                         border = BorderStroke(
                                             1.dp,
-                                            if (rating >= star) ECestAccent else ECestBorder
+                                            if (rating >= star) colors.accent else colors.border
                                         )
                                     ) {
-                                        Text("$star★", color = if (rating >= star) ECestAccent else ECestTextSecondary)
+                                        Text("$star★", color = if (rating >= star) colors.accent else colors.textSecondary)
                                     }
                                 }
                             }
@@ -278,7 +267,7 @@ fun ProductDetailScreen(
                             OutlinedTextField(
                                 value = comment,
                                 onValueChange = { comment = it },
-                                label = { Text("Share your product feedback") },
+                                label = { Text(strings.reviewInputLabel) },
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(modifier = Modifier.height(8.dp))
@@ -287,15 +276,15 @@ fun ProductDetailScreen(
                                     onSubmitReview(rating, comment)
                                     comment = ""
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                                colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                             ) {
-                                Text("Post Verified Review")
+                                Text(strings.postVerifiedReview)
                             }
                         } else {
                             Text(
-                                text = "Only customers with a DELIVERED order for this item can submit a Verified Purchase review.",
+                                text = strings.reviewOnlyDeliveredHint,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = ECestTextSecondary
+                                color = colors.textSecondary
                             )
                         }
                     }
@@ -305,8 +294,8 @@ fun ProductDetailScreen(
             items(reviews, key = { it.id }) { rev ->
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, ECestBorder)
+                    color = colors.cardBg,
+                    border = BorderStroke(1.dp, colors.border)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -314,12 +303,12 @@ fun ProductDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(rev.authorName, style = MaterialTheme.typography.titleSmall)
+                            Text(rev.authorName, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
                             VerifiedBadge(
                                 label = if (rev.reviewType == ReviewType.VERIFIED_INFLUENCER) {
-                                    "Verified Influencer"
+                                    strings.verifiedInfluencerBadge
                                 } else {
-                                    "Verified Purchase"
+                                    strings.verifiedPurchaseBadge
                                 },
                                 isInfluencer = rev.reviewType == ReviewType.VERIFIED_INFLUENCER
                             )
@@ -332,20 +321,20 @@ fun ProductDetailScreen(
                             Text(
                                 text = "${"★".repeat(rev.rating)} • ${rev.categoryTag}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = ECestAccent
+                                color = colors.accent
                             )
                             if (!rev.affiliateCode.isNullOrBlank()) {
                                 StatusPill(
                                     text = "Code: ${rev.affiliateCode}",
-                                    backgroundColor = ECestInfoSoft,
-                                    contentColor = ECestPrimary
+                                    backgroundColor = colors.infoSoft,
+                                    contentColor = colors.primary
                                 )
                             }
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(rev.comment, style = MaterialTheme.typography.bodyMedium)
+                        Text(rev.comment, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(rev.createdAtLabel, style = MaterialTheme.typography.bodySmall, color = ECestTextSecondary)
+                        Text(rev.createdAtLabel, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                     }
                 }
             }

@@ -1,9 +1,9 @@
 package com.ecest.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,39 +36,65 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.ecest.app.ui.theme.ECestBorder
-import com.ecest.app.ui.theme.ECestPrimary
-import com.ecest.app.ui.theme.ECestSecondary
-import com.ecest.app.ui.theme.ECestSurface
-import com.ecest.app.ui.theme.ECestTextPrimary
-import com.ecest.app.ui.theme.ECestTextSecondary
+import com.ecest.app.data.model.AppLanguage
+import com.ecest.app.ui.components.LanguageSwitcherPill
+import com.ecest.app.ui.components.ThemeToggleIconButton
+import com.ecest.app.ui.i18n.Strings
+import com.ecest.app.ui.theme.ECestThemeColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
+    currentLanguage: AppLanguage,
+    onSelectLanguage: (AppLanguage) -> Unit,
+    onToggleTheme: () -> Unit,
     onBackToGuest: () -> Unit,
     onLogin: (String, CharArray) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
 
     Scaffold(
-        containerColor = ECestSurface,
+        containerColor = colors.background,
         topBar = {
             TopAppBar(
-                title = { Text("Sign In to E-Cest") },
+                title = { Text(strings.loginTitle) },
                 navigationIcon = {
                     IconButton(onClick = onBackToGuest) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = strings.back)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                actions = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        LanguageSwitcherPill(
+                            currentLanguage = currentLanguage,
+                            onSelectLanguage = onSelectLanguage,
+                            onHeader = false
+                        )
+                        ThemeToggleIconButton(
+                            isDark = colors.isDark,
+                            onToggle = onToggleTheme,
+                            tint = colors.textPrimary
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = colors.cardBg,
+                    titleContentColor = colors.textPrimary,
+                    navigationIconContentColor = colors.textPrimary
+                )
             )
         }
     ) { padding ->
@@ -82,20 +108,20 @@ fun LoginScreen(
         ) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = Color.White,
-                border = BorderStroke(1.dp, ECestBorder)
+                color = colors.cardBg,
+                border = BorderStroke(1.dp, colors.border)
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
-                        text = "Account Authentication",
+                        text = strings.authHeader,
                         style = MaterialTheme.typography.headlineSmall,
-                        color = ECestPrimary
+                        color = colors.primary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Protected with salted SHA-256 verification and Keystore-encrypted session storage.",
+                        text = strings.authSubheader,
                         style = MaterialTheme.typography.bodySmall,
-                        color = ECestTextSecondary
+                        color = colors.textSecondary
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -103,8 +129,8 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
-                        label = { Text("Account ID / Username") },
-                        placeholder = { Text("user-xxx or store-id") },
+                        label = { Text(strings.usernameLabel) },
+                        placeholder = { Text(strings.usernamePlaceholder) },
                         leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -115,8 +141,8 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
-                        placeholder = { Text("At least 8 characters") },
+                        label = { Text(strings.passwordLabel) },
+                        placeholder = { Text(strings.passwordPlaceholder) },
                         leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                         trailingIcon = {
                             IconButton(onClick = { showPassword = !showPassword }) {
@@ -142,9 +168,9 @@ fun LoginScreen(
                             .fillMaxWidth()
                             .height(48.dp),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                     ) {
-                        Text("Sign In")
+                        Text(strings.signIn)
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -154,7 +180,7 @@ fun LoginScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Continue Browsing in Guest Mode")
+                        Text(strings.continueGuest)
                     }
                 }
             }
@@ -162,8 +188,8 @@ fun LoginScreen(
             // Input Format Guide ONLY (No real credentials displayed on UI)
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = Color.White,
-                border = BorderStroke(1.dp, ECestBorder)
+                color = colors.cardBg,
+                border = BorderStroke(1.dp, colors.border)
             ) {
                 Column(
                     modifier = Modifier
@@ -172,24 +198,29 @@ fun LoginScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Input Format Guide",
+                        text = strings.formatGuideTitle,
                         style = MaterialTheme.typography.titleSmall,
-                        color = ECestSecondary
+                        color = colors.secondary
                     )
                     Text(
-                        text = "• Account ID format: user-xxx or store-id (3–40 chars, letters, digits, ., _, -)",
+                        text = strings.formatRuleId,
                         style = MaterialTheme.typography.bodySmall,
-                        color = ECestTextPrimary
+                        color = colors.textPrimary
                     )
                     Text(
-                        text = "• Password format: minimum 8 characters (case-sensitive)",
+                        text = strings.formatRulePassword,
                         style = MaterialTheme.typography.bodySmall,
-                        color = ECestTextPrimary
+                        color = colors.textPrimary
                     )
                     Text(
-                        text = "• Refer to README.md for environment test account documentation.",
+                        text = strings.formatRuleRegisterNote,
                         style = MaterialTheme.typography.bodySmall,
-                        color = ECestTextSecondary
+                        color = colors.textPrimary
+                    )
+                    Text(
+                        text = strings.formatRuleReadme,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary
                     )
                 }
             }

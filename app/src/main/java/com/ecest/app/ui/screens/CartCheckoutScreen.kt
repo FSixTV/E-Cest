@@ -49,16 +49,10 @@ import com.ecest.app.data.model.CheckoutPricing
 import com.ecest.app.data.model.Coupon
 import com.ecest.app.data.model.CouponScope
 import com.ecest.app.data.model.Product
+import com.ecest.app.ui.components.ProductImage
 import com.ecest.app.ui.components.formatBaht
-import com.ecest.app.ui.theme.ECestAccent
-import com.ecest.app.ui.theme.ECestBorder
-import com.ecest.app.ui.theme.ECestDanger
-import com.ecest.app.ui.theme.ECestPrimary
-import com.ecest.app.ui.theme.ECestSecondary
-import com.ecest.app.ui.theme.ECestSuccess
-import com.ecest.app.ui.theme.ECestSurface
-import com.ecest.app.ui.theme.ECestTextPrimary
-import com.ecest.app.ui.theme.ECestTextSecondary
+import com.ecest.app.ui.i18n.Strings
+import com.ecest.app.ui.theme.ECestThemeColors
 
 @Composable
 fun CartCheckoutScreen(
@@ -75,6 +69,8 @@ fun CartCheckoutScreen(
     onSelectPlatformCoupon: (String?) -> Unit,
     onCheckout: (String, String, Boolean) -> Unit
 ) {
+    val colors = ECestThemeColors
+    val strings = Strings
     val productMap = products.associateBy { it.id }
     val storeCoupons = coupons.filter { it.isActive && it.scope == CouponScope.STORE && it.id in claimedCouponIds }
     val platformCoupons = coupons.filter { it.isActive && it.scope == CouponScope.PLATFORM && it.id in claimedCouponIds }
@@ -85,13 +81,13 @@ fun CartCheckoutScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ECestSurface)
+            .background(colors.background)
     ) {
-        Surface(color = ECestPrimary, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = colors.headerBg, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Cart & Secure Checkout", style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                Text(strings.cartTitle, style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 Text(
-                    text = "Live repository pricing • 2-Tier coupons • Idempotent payment",
+                    text = strings.cartSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.85f)
                 )
@@ -106,12 +102,12 @@ fun CartCheckoutScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Your cart is empty", style = MaterialTheme.typography.titleMedium)
+                Text(strings.cartEmptyTitle, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    "Browse products in Marketplace and tap Add to Cart.",
+                    strings.cartEmptyHint,
                     style = MaterialTheme.typography.bodySmall,
-                    color = ECestTextSecondary
+                    color = colors.textSecondary
                 )
             }
         } else {
@@ -125,8 +121,8 @@ fun CartCheckoutScreen(
                     if (product != null) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color.White,
-                            border = BorderStroke(1.dp, ECestBorder)
+                            color = colors.cardBg,
+                            border = BorderStroke(1.dp, colors.border)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -134,12 +130,21 @@ fun CartCheckoutScreen(
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                ProductImage(
+                                    imageUrl = product.imageUrl,
+                                    category = product.category,
+                                    contentDescription = product.name,
+                                    modifier = Modifier.size(56.dp),
+                                    cornerRadius = 8.dp,
+                                    iconSize = 24.dp
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(product.name, style = MaterialTheme.typography.titleSmall)
+                                    Text(product.name, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
                                     Text(
-                                        text = "${formatBaht(product.price)} • Stock: ${product.stock}",
+                                        text = "${formatBaht(product.price)} • ${strings.stockLabel}: ${product.stock}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = ECestSecondary
+                                        color = colors.secondary
                                     )
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -149,6 +154,7 @@ fun CartCheckoutScreen(
                                     Text(
                                         text = "${item.quantity}",
                                         style = MaterialTheme.typography.titleSmall,
+                                        color = colors.textPrimary,
                                         modifier = Modifier.padding(horizontal = 4.dp)
                                     )
                                     IconButton(
@@ -167,18 +173,18 @@ fun CartCheckoutScreen(
                 item {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, ECestBorder)
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("2-Tier Voucher Stack", style = MaterialTheme.typography.titleMedium)
+                            Text(strings.voucherStackTitle, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
 
-                            Text("Tier 1: Store Coupon", style = MaterialTheme.typography.titleSmall, color = ECestSecondary)
+                            Text(strings.tier1StoreCoupon, style = MaterialTheme.typography.titleSmall, color = colors.secondary)
                             if (storeCoupons.isEmpty()) {
-                                Text("No claimed store coupons.", style = MaterialTheme.typography.bodySmall)
+                                Text(strings.noClaimedStoreCoupons, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                             } else {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(storeCoupons, key = { it.id }) { cp ->
@@ -188,7 +194,7 @@ fun CartCheckoutScreen(
                                             onClick = { onSelectStoreCoupon(cp.id) },
                                             label = { Text("${cp.code} (min ฿${cp.minSpend.toInt()})") },
                                             colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = ECestPrimary,
+                                                selectedContainerColor = colors.primary,
                                                 selectedLabelColor = Color.White
                                             )
                                         )
@@ -196,9 +202,9 @@ fun CartCheckoutScreen(
                                 }
                             }
 
-                            Text("Tier 2: Platform Coupon", style = MaterialTheme.typography.titleSmall, color = ECestAccent)
+                            Text(strings.tier2PlatformCoupon, style = MaterialTheme.typography.titleSmall, color = colors.accent)
                             if (platformCoupons.isEmpty()) {
-                                Text("No claimed platform coupons.", style = MaterialTheme.typography.bodySmall)
+                                Text(strings.noClaimedPlatformCoupons, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
                             } else {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(platformCoupons, key = { it.id }) { cp ->
@@ -208,7 +214,7 @@ fun CartCheckoutScreen(
                                             onClick = { onSelectPlatformCoupon(cp.id) },
                                             label = { Text("${cp.code} (min ฿${cp.minSpend.toInt()})") },
                                             colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = ECestAccent,
+                                                selectedContainerColor = colors.accent,
                                                 selectedLabelColor = Color.White
                                             )
                                         )
@@ -220,33 +226,33 @@ fun CartCheckoutScreen(
                                 Text(
                                     text = pricing.validationNote,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = ECestDanger
+                                    color = colors.danger
                                 )
                             }
                         }
                     }
                 }
 
-                // Tokenized Payment Method (Never raw PAN/CVV)
+                // Tokenized Payment Vault
                 item {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, ECestBorder)
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.Security, contentDescription = null, tint = ECestPrimary, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.Security, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Tokenized Payment Vault", style = MaterialTheme.typography.titleMedium)
+                                Text(strings.paymentVaultTitle, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
                             }
                             Text(
-                                text = "Raw card numbers & CVV are never stored. Only masked last-4 and gateway token are recorded.",
+                                text = strings.paymentVaultNotice,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = ECestTextSecondary
+                                color = colors.textSecondary
                             )
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -262,7 +268,7 @@ fun CartCheckoutScreen(
                             OutlinedTextField(
                                 value = cardLast4,
                                 onValueChange = { cardLast4 = it.filter(Char::isDigit).take(4) },
-                                label = { Text("Masked Reference (Last 4 digits)") },
+                                label = { Text(strings.maskedRefLabel) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -270,7 +276,7 @@ fun CartCheckoutScreen(
                             Text(
                                 text = "Idempotency Key: ${idempotencyKey.take(22)}...",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = ECestTextSecondary
+                                color = colors.textSecondary
                             )
                         }
                     }
@@ -280,26 +286,26 @@ fun CartCheckoutScreen(
                 item {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, ECestBorder)
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            SummaryRow("Subtotal (Live Repo Price)", formatBaht(pricing.subtotal), ECestTextPrimary)
+                            SummaryRow(strings.subtotalLabel, formatBaht(pricing.subtotal), colors.textPrimary)
                             SummaryRow(
-                                "Store Coupon ${pricing.appliedStoreCouponCode?.let { "($it)" } ?: ""}",
+                                "${strings.storeCouponLabel} ${pricing.appliedStoreCouponCode?.let { "($it)" } ?: ""}",
                                 "-${formatBaht(pricing.storeDiscount)}",
-                                ECestSuccess
+                                colors.success
                             )
                             SummaryRow(
-                                "Platform Coupon ${pricing.appliedPlatformCouponCode?.let { "($it)" } ?: ""}",
+                                "${strings.platformCouponLabel} ${pricing.appliedPlatformCouponCode?.let { "($it)" } ?: ""}",
                                 "-${formatBaht(pricing.platformDiscount)}",
-                                ECestSuccess
+                                colors.success
                             )
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = ECestBorder)
-                            SummaryRow("Net Payable", formatBaht(pricing.finalTotal), ECestPrimary, bold = true)
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = colors.border)
+                            SummaryRow(strings.netPayableLabel, formatBaht(pricing.finalTotal), colors.primary, bold = true)
 
                             Spacer(modifier = Modifier.height(10.dp))
 
@@ -309,20 +315,20 @@ fun CartCheckoutScreen(
                                     .fillMaxWidth()
                                     .height(48.dp),
                                 shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = ECestPrimary)
+                                colors = ButtonDefaults.buttonColors(containerColor = colors.primary)
                             ) {
                                 Icon(Icons.Outlined.Payments, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Pay ${formatBaht(pricing.finalTotal)} Safely")
+                                Text("${strings.paySafely} ${formatBaht(pricing.finalTotal)}")
                             }
 
                             OutlinedButton(
                                 onClick = { onCheckout(cardLast4, paymentMethod, true) },
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, ECestDanger)
+                                border = BorderStroke(1.dp, colors.danger)
                             ) {
-                                Text("Test Payment Failure State", color = ECestDanger)
+                                Text(strings.testPaymentFailure, color = colors.danger)
                             }
                         }
                     }
@@ -339,6 +345,7 @@ private fun SummaryRow(
     valueColor: Color,
     bold: Boolean = false
 ) {
+    val colors = ECestThemeColors
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
@@ -346,7 +353,7 @@ private fun SummaryRow(
         Text(
             text = label,
             style = if (bold) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
-            color = ECestTextPrimary
+            color = colors.textPrimary
         )
         Text(
             text = value,
